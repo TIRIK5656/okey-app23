@@ -1,0 +1,49 @@
+name: Build Android AAB
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build AAB with Buildozer
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v3
+
+      - name: Install system dependencies
+        run: |
+          sudo dpkg --add-architecture i386
+          sudo apt update
+          sudo apt install -y \
+            build-essential \
+            python3-pip \
+            python3-setuptools \
+            python3-dev \
+            openjdk-17-jdk \
+            unzip \
+            git \
+            zip \
+            libssl-dev \
+            libffi-dev \
+            liblzma-dev
+
+      - name: Install Buildozer
+        run: |
+          pip install --upgrade cython
+          pip install buildozer
+
+      - name: Enable Android SDK
+        run: |
+          sudo apt install -y libncurses5:i386 libstdc++6:i386 zlib1g:i386
+
+      - name: Run Buildozer
+        run: |
+          buildozer android release
+
+      - name: Upload AAB Artifact
+        uses: actions/upload-artifact@v3
+        with:
+          name: release-aab
+          path: bin/*.aab
